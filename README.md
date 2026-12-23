@@ -2,7 +2,7 @@
 
 **Intelligent Candidate Screening & Recruitment Automation System**
 
-**Live Frontend URL:** [https://ais-pre-w52jcqiidveznn3x3rwfjd-1053187792230.asia-east1.run.app](https://ais-pre-w52jcqiidveznn3x3rwfjd-1053187792230.asia-east1.run.app)
+**Live Frontend URL:** https://hirewise-ai-8839.ai.studio/
 
 ---
 
