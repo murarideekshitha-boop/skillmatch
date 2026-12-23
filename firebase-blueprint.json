@@ -1,0 +1,391 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Recruiter account preferences and profile metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this profile.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Recruiter display name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "blindModeDefault": {
+          "type": "boolean",
+          "description": "Default state for blind anonymized candidate screening."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["ownerId", "displayName", "email", "blindModeDefault", "createdAt", "updatedAt"]
+    },
+    "Job": {
+      "title": "Job",
+      "description": "Job requisition description and normalized screening criteria.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated UID of the recruiter who created this job.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Job opening title.",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "department": {
+          "type": "string",
+          "description": "Department or team name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "location": {
+          "type": "string",
+          "description": "Office or remote work location.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "employmentType": {
+          "type": "string",
+          "enum": ["Full-time", "Part-time", "Contract", "Internship"],
+          "description": "Employment arrangement."
+        },
+        "description": {
+          "type": "string",
+          "description": "Full job description text.",
+          "minLength": 20,
+          "maxLength": 8000
+        },
+        "requiredSkills": {
+          "type": "array",
+          "description": "Required skills extracted or entered by recruiter (max 30)."
+        },
+        "preferredSkills": {
+          "type": "array",
+          "description": "Preferred bonus skills (max 20)."
+        },
+        "minExperienceYears": {
+          "type": "number",
+          "description": "Minimum years of relevant experience."
+        },
+        "educationRequirement": {
+          "type": "string",
+          "description": "Education criteria.",
+          "maxLength": 200
+        },
+        "normalizedSummary": {
+          "type": "string",
+          "description": "AI-normalized criteria summary.",
+          "maxLength": 1200
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "paused", "closed"],
+          "description": "Hiring status of the opening."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "department",
+        "location",
+        "employmentType",
+        "description",
+        "requiredSkills",
+        "preferredSkills",
+        "minExperienceYears",
+        "educationRequirement",
+        "normalizedSummary",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Candidate": {
+      "title": "Candidate",
+      "description": "Parsed candidate profile, AI screening scores, explainable insights, and recruiter review state.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "jobId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "jobTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "blindLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "sourceFileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "sourceFileType": {
+          "type": "string",
+          "enum": ["pdf", "docx", "txt", "pasted"]
+        },
+        "extractedTextPreview": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "skills": {
+          "type": "array"
+        },
+        "education": {
+          "type": "array"
+        },
+        "experience": {
+          "type": "array"
+        },
+        "certifications": {
+          "type": "array"
+        },
+        "yearsOfExperience": {
+          "type": "number"
+        },
+        "overallScore": {
+          "type": "number"
+        },
+        "skillsMatchScore": {
+          "type": "number"
+        },
+        "experienceMatchScore": {
+          "type": "number"
+        },
+        "educationMatchScore": {
+          "type": "number"
+        },
+        "matchedSkills": {
+          "type": "array"
+        },
+        "missingSkills": {
+          "type": "array"
+        },
+        "recommendation": {
+          "type": "string",
+          "enum": ["Strong Match", "Consider", "Weak Fit"]
+        },
+        "explanation": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "strengths": {
+          "type": "array"
+        },
+        "gaps": {
+          "type": "array"
+        },
+        "interviewQuestions": {
+          "type": "array"
+        },
+        "fairnessNotes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "agentTrace": {
+          "type": "array"
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": ["pending", "shortlisted", "hold", "declined"]
+        },
+        "recruiterNotes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "jobId",
+        "jobTitle",
+        "fullName",
+        "blindLabel",
+        "email",
+        "phone",
+        "location",
+        "sourceFileName",
+        "sourceFileType",
+        "extractedTextPreview",
+        "summary",
+        "skills",
+        "education",
+        "experience",
+        "certifications",
+        "yearsOfExperience",
+        "overallScore",
+        "skillsMatchScore",
+        "experienceMatchScore",
+        "educationMatchScore",
+        "matchedSkills",
+        "missingSkills",
+        "recommendation",
+        "explanation",
+        "strengths",
+        "gaps",
+        "interviewQuestions",
+        "fairnessNotes",
+        "agentTrace",
+        "reviewStatus",
+        "recruiterNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EvaluationLog": {
+      "title": "EvaluationLog",
+      "description": "Recorded quality, completeness, and consistency test results for the screening pipeline.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testType": {
+          "type": "string",
+          "enum": ["schema_health", "consistency_check", "completeness_audit"]
+        },
+        "targetCandidateId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "targetJobTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "scoreVariance": {
+          "type": "number"
+        },
+        "latencyMs": {
+          "type": "number"
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "testType",
+        "targetCandidateId",
+        "targetJobTitle",
+        "summary",
+        "passed",
+        "scoreVariance",
+        "latencyMs",
+        "details",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private recruiter profile and screening preferences."
+    },
+    "/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/Job" },
+      "description": "Owner-scoped job requisitions and normalized requirements."
+    },
+    "/candidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/Candidate" },
+      "description": "Owner-scoped candidate resumes, extracted fields, screening results, and review status."
+    },
+    "/evaluationLogs/{logId}": {
+      "schema": { "$ref": "#/entities/EvaluationLog" },
+      "description": "Owner-scoped screening system evaluation and consistency test records."
+    }
+  }
+}

@@ -1,0 +1,258 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isMapList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is map);
+    }
+
+    // Entity Validation Blueprints
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'email', 'blindModeDefault', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'email', 'blindModeDefault', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedString(data.displayName, 1, 120)
+        && isBoundedString(data.email, 3, 160)
+        && data.blindModeDefault is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidJob(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'department', 'location', 'employmentType',
+          'description', 'requiredSkills', 'preferredSkills', 'minExperienceYears',
+          'educationRequirement', 'normalizedSummary', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'department', 'location', 'employmentType',
+          'description', 'requiredSkills', 'preferredSkills', 'minExperienceYears',
+          'educationRequirement', 'normalizedSummary', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isBoundedString(data.title, 2, 140)
+        && isBoundedString(data.department, 1, 80)
+        && isBoundedString(data.location, 1, 120)
+        && data.employmentType in ['Full-time', 'Part-time', 'Contract', 'Internship']
+        && isBoundedString(data.description, 20, 8000)
+        && isStringList(data.requiredSkills, 30)
+        && isStringList(data.preferredSkills, 20)
+        && data.minExperienceYears is number
+        && data.minExperienceYears >= 0 && data.minExperienceYears <= 30
+        && isBoundedString(data.educationRequirement, 0, 200)
+        && isBoundedString(data.normalizedSummary, 0, 1200)
+        && data.status in ['open', 'paused', 'closed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCandidate(data) {
+      return data.keys().hasAll([
+          'ownerId', 'jobId', 'jobTitle', 'fullName', 'blindLabel', 'email', 'phone',
+          'location', 'sourceFileName', 'sourceFileType', 'extractedTextPreview',
+          'summary', 'skills', 'education', 'experience', 'certifications',
+          'yearsOfExperience', 'overallScore', 'skillsMatchScore',
+          'experienceMatchScore', 'educationMatchScore', 'matchedSkills',
+          'missingSkills', 'recommendation', 'explanation', 'strengths', 'gaps',
+          'interviewQuestions', 'fairnessNotes', 'agentTrace', 'reviewStatus',
+          'recruiterNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'jobId', 'jobTitle', 'fullName', 'blindLabel', 'email', 'phone',
+          'location', 'sourceFileName', 'sourceFileType', 'extractedTextPreview',
+          'summary', 'skills', 'education', 'experience', 'certifications',
+          'yearsOfExperience', 'overallScore', 'skillsMatchScore',
+          'experienceMatchScore', 'educationMatchScore', 'matchedSkills',
+          'missingSkills', 'recommendation', 'explanation', 'strengths', 'gaps',
+          'interviewQuestions', 'fairnessNotes', 'agentTrace', 'reviewStatus',
+          'recruiterNotes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.jobId)
+        && isBoundedString(data.jobTitle, 1, 140)
+        && isBoundedString(data.fullName, 1, 140)
+        && isBoundedString(data.blindLabel, 1, 60)
+        && isBoundedString(data.email, 0, 160)
+        && isBoundedString(data.phone, 0, 60)
+        && isBoundedString(data.location, 0, 120)
+        && isBoundedString(data.sourceFileName, 1, 180)
+        && data.sourceFileType in ['pdf', 'docx', 'txt', 'pasted']
+        && isBoundedString(data.extractedTextPreview, 0, 4000)
+        && isBoundedString(data.summary, 0, 1200)
+        && isStringList(data.skills, 50)
+        && isMapList(data.education, 15)
+        && isMapList(data.experience, 15)
+        && isStringList(data.certifications, 20)
+        && data.yearsOfExperience is number && data.yearsOfExperience >= 0 && data.yearsOfExperience <= 60
+        && data.overallScore is number && data.overallScore >= 0 && data.overallScore <= 100
+        && data.skillsMatchScore is number && data.skillsMatchScore >= 0 && data.skillsMatchScore <= 100
+        && data.experienceMatchScore is number && data.experienceMatchScore >= 0 && data.experienceMatchScore <= 100
+        && data.educationMatchScore is number && data.educationMatchScore >= 0 && data.educationMatchScore <= 100
+        && isStringList(data.matchedSkills, 40)
+        && isStringList(data.missingSkills, 40)
+        && data.recommendation in ['Strong Match', 'Consider', 'Weak Fit']
+        && isBoundedString(data.explanation, 0, 2500)
+        && isStringList(data.strengths, 10)
+        && isStringList(data.gaps, 10)
+        && isStringList(data.interviewQuestions, 8)
+        && isBoundedString(data.fairnessNotes, 0, 1000)
+        && isMapList(data.agentTrace, 10)
+        && data.reviewStatus in ['pending', 'shortlisted', 'hold', 'declined']
+        && isBoundedString(data.recruiterNotes, 0, 2000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEvaluationLog(data) {
+      return data.keys().hasAll([
+          'ownerId', 'testType', 'targetCandidateId', 'targetJobTitle',
+          'summary', 'passed', 'scoreVariance', 'latencyMs', 'details', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'testType', 'targetCandidateId', 'targetJobTitle',
+          'summary', 'passed', 'scoreVariance', 'latencyMs', 'details', 'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.testType in ['schema_health', 'consistency_check', 'completeness_audit']
+        && isBoundedString(data.targetCandidateId, 0, 128)
+        && isBoundedString(data.targetJobTitle, 0, 140)
+        && isBoundedString(data.summary, 1, 600)
+        && data.passed is bool
+        && data.scoreVariance is number && data.scoreVariance >= 0 && data.scoreVariance <= 100
+        && data.latencyMs is number && data.latencyMs >= 0 && data.latencyMs <= 120000
+        && isBoundedString(data.details, 0, 2000)
+        && data.createdAt is timestamp;
+    }
+
+    // 1. User Profiles (PII strictly owner-only)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && userId == request.auth.uid;
+      allow list: if false;
+      allow create: if isVerified()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'blindModeDefault', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 2. Jobs (Owner-scoped)
+    match /jobs/{jobId} {
+      allow get: if isSignedIn() && isValidId(jobId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(jobId)
+        && isValidJob(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(jobId)
+        && isValidJob(incoming())
+        && isOwner(existing().ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'department', 'location', 'employmentType', 'description', 'requiredSkills', 'preferredSkills', 'minExperienceYears', 'educationRequirement', 'normalizedSummary', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        );
+      allow delete: if isVerified() && isValidId(jobId) && isOwner(existing().ownerId);
+    }
+
+    // 3. Candidates (PII isolated to owner; validates parent job exists & belongs to owner on create)
+    match /candidates/{candidateId} {
+      allow get: if isSignedIn() && isValidId(candidateId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(candidateId)
+        && isValidCandidate(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/jobs/$(incoming().jobId))
+        && get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.ownerId == request.auth.uid;
+      allow update: if isVerified()
+        && isValidId(candidateId)
+        && isValidCandidate(incoming())
+        && isOwner(existing().ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().jobId == existing().jobId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Human-in-the-loop recruiter review & notes
+          incoming().diff(existing()).affectedKeys().hasOnly(['reviewStatus', 'recruiterNotes', 'updatedAt'])
+          // Action: Re-run screening evaluation
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+              'jobTitle', 'summary', 'skills', 'education', 'experience', 'certifications',
+              'yearsOfExperience', 'overallScore', 'skillsMatchScore', 'experienceMatchScore',
+              'educationMatchScore', 'matchedSkills', 'missingSkills', 'recommendation',
+              'explanation', 'strengths', 'gaps', 'interviewQuestions', 'fairnessNotes',
+              'agentTrace', 'updatedAt'
+            ])
+        );
+      allow delete: if isVerified() && isValidId(candidateId) && isOwner(existing().ownerId);
+    }
+
+    // 4. Evaluation Logs (Append-only owner-scoped audit history)
+    match /evaluationLogs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(logId)
+        && isValidEvaluationLog(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerified() && isValidId(logId) && isOwner(existing().ownerId);
+    }
+  }
+}

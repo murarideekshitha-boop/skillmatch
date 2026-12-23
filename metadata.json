@@ -1,0 +1,6 @@
+{
+  "name": "HireWise AI",
+  "description": "Intelligent candidate screening and recruitment automation workbench powered by Google Gemini, featuring resume parsing, explainable multi-stage matching, blind screening, candidate comparison, and evaluation tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
